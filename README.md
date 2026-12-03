@@ -1,7 +1,6 @@
 # Лабораторная работа №7. Работа с БД (SQLite) и CRUD-операции
 
-**Студент:** Метиков Даниил, гр. 932401
-**Вариант 1:** «Задачи». Сделано на **FastAPI** вместо Express.
+**Вариант 1:** «Задачи». Сделано на **FastAPI**.
 
 ## Структура
 
@@ -9,7 +8,6 @@
 database.py     — SQLite: создание таблицы tasks + CRUD-функции
 schemas.py      — Pydantic-схемы (валидация входных данных, формат ответа)
 main.py         — FastAPI-приложение и маршруты /api/tasks
-test_api.py     — автотесты (pytest)
 requirements.txt
 ```
 
@@ -39,7 +37,6 @@ uvicorn main:app --reload      # или: python main.py
 - API: http://127.0.0.1:8000/api/tasks
 - Swagger UI (там можно проверить все запросы): http://127.0.0.1:8000/docs
 
-Тесты: `pytest -v`
 
 ## Маршруты
 
