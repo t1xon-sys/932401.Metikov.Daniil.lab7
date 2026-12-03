@@ -1,5 +1,3 @@
-"""Pydantic-схемы: что принимаем в запросах и что отдаём в ответах."""
-
 from pydantic import BaseModel, field_validator
 
 
@@ -28,7 +26,7 @@ class TaskUpdate(BaseModel):
     description: str | None = None
     completed: bool | None = None
 
-    # валидатор срабатывает, только если поле реально передано в запросе
+    
     @field_validator("title")
     @classmethod
     def title_not_empty(cls, v):
