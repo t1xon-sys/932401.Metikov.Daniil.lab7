@@ -1,62 +1,36 @@
-# Лабораторная работа №7. Работа с БД (SQLite) и CRUD-операции
+# Лабораторная работа №7. Работа с базой данных (SQLite) и CRUD-операции
 
-**Вариант 1:** «Задачи». Сделано на **FastAPI**.
+## Цель
+Изучить основы работы с реляционными базами данных, научиться выполнять CRUD-операции и подключить их к веб-серверу.
 
-## Структура
+## С чем познакомился
+- **SQLite** — база данных в одном файле, без отдельного сервера. В Python подключается встроенным модулем `sqlite3`.
+- **CRUD** — четыре основные операции с данными:
+  - Create — создание (`INSERT`, метод `POST`)
+  - Read — чтение (`SELECT`, метод `GET`)
+  - Update — обновление (`UPDATE`, метод `PUT`)
+  - Delete — удаление (`DELETE`, метод `DELETE`)
+- **FastAPI** — фреймворк для создания API на Python (использовал вместо Express).
+- **Pydantic** — проверка входных данных.
+- **Swagger** — автоматическая страница для проверки API (`/docs`).
 
-```
-database.py     — SQLite: создание таблицы tasks + CRUD-функции
-schemas.py      — Pydantic-схемы (валидация входных данных, формат ответа)
-main.py         — FastAPI-приложение и маршруты /api/tasks
-requirements.txt
-```
+## Что сделал
+1. Создал базу данных `tasks.db` и таблицу `tasks` с полями:
+   `id`, `title`, `description`, `completed`, `created_at`.
+2. Написал функции для работы с базой (`database.py`):
+   создание, получение списка, получение одной задачи, обновление и удаление.
+3. Подключил эти функции к маршрутам API (`main.py`):
+   - `GET /api/tasks` — список задач (новые сверху)
+   - `POST /api/tasks` — создать задачу
+   - `PUT /api/tasks/{id}` — изменить задачу
+   - `DELETE /api/tasks/{id}` — удалить задачу
 
-Файл БД `tasks.db` создаётся сам при первом запуске.
-
-## Таблица
-
-```sql
-CREATE TABLE IF NOT EXISTS tasks (
-    id          INTEGER  PRIMARY KEY,
-    title       TEXT     NOT NULL,
-    description TEXT,
-    completed   BOOLEAN  DEFAULT 0,
-    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-## Запуск
-
+## Как запустить
 ```bash
-python -m venv venv
-venv\Scripts\activate          # Windows  (Linux/macOS: source venv/bin/activate)
-pip install -r requirements.txt
-uvicorn main:app --reload      # или: python main.py
+py -m pip install -r requirements.txt
+py main.py
 ```
+Открыть в браузере: http://127.0.0.1:8080/docs
 
-- API: http://127.0.0.1:8000/api/tasks
-- Swagger UI (там можно проверить все запросы): http://127.0.0.1:8000/docs
-
-
-## Маршруты
-
-| Метод  | URL               | Что делает                              | Коды          |
-|--------|-------------------|-----------------------------------------|---------------|
-| GET    | /api/tasks        | все задачи, сортировка created_at DESC  | 200           |
-| GET    | /api/tasks/{id}   | одна задача (доп.)                      | 200, 404      |
-| POST   | /api/tasks        | создать задачу                          | 201, 400      |
-| PUT    | /api/tasks/{id}   | изменить title / description / completed | 200, 400, 404 |
-| DELETE | /api/tasks/{id}   | удалить задачу (возвращает удалённую)   | 200, 404      |
-
-- Пустой или отсутствующий `title` → **400**.
-- Несуществующий или нечисловой `id` → **404**.
-- В PUT можно передать только часть полей; `created_at` и `id` игнорируются и не меняются.
-
-## Примеры (curl)
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/tasks -H "Content-Type: application/json" -d "{\"title\":\"Сдать лабу\",\"description\":\"до пятницы\"}"
-curl http://127.0.0.1:8000/api/tasks
-curl -X PUT http://127.0.0.1:8000/api/tasks/1 -H "Content-Type: application/json" -d "{\"completed\":true}"
-curl -X DELETE http://127.0.0.1:8000/api/tasks/1
-```
+## Вывод
+В ходе работы я познакомился с базой данных SQLite, научился создавать таблицы и выполнять CRUD-операции через Python, а также подключил эти операции к маршрутам веб-сервера на FastAPI.
