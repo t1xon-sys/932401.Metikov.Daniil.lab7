@@ -1,11 +1,8 @@
-"""Работа с базой данных SQLite: создание таблицы и CRUD-функции для задач."""
-
 import os
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-# Путь к файлу БД (можно переопределить переменной окружения TASKS_DB, например для тестов)
 DB_PATH = os.environ.get("TASKS_DB", str(Path(__file__).with_name("tasks.db")))
 
 CREATE_TABLE_SQL = """
@@ -18,7 +15,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 )
 """
 
-# Поля, которые разрешено менять через PUT (created_at и id менять нельзя)
+
 UPDATABLE_FIELDS = ("title", "description", "completed")
 
 
@@ -26,7 +23,7 @@ UPDATABLE_FIELDS = ("title", "description", "completed")
 def get_connection():
     """Открывает соединение, коммитит при успехе, откатывает при ошибке, всегда закрывает."""
     conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row  # строки можно читать как словари
+    conn.row_factory = sqlite3.Row 
     try:
         yield conn
         conn.commit()
@@ -50,7 +47,7 @@ def _row_to_dict(row: sqlite3.Row) -> dict:
     return task
 
 
-# ---------- CREATE ----------
+
 def create_task(title: str, description: str | None = None, completed: bool = False) -> dict:
     with get_connection() as conn:
         cur = conn.execute(
@@ -61,7 +58,7 @@ def create_task(title: str, description: str | None = None, completed: bool = Fa
     return _row_to_dict(row)
 
 
-# ---------- READ ----------
+
 def get_all_tasks() -> list[dict]:
     """Все задачи, сначала новые (created_at DESC; при равном времени — по id)."""
     with get_connection() as conn:
@@ -75,7 +72,6 @@ def get_task(task_id: int) -> dict | None:
     return _row_to_dict(row) if row else None
 
 
-# ---------- UPDATE ----------
 def update_task(task_id: int, fields: dict) -> dict | None:
     """Обновляет только title / description / completed. Возвращает None, если задачи нет."""
     fields = {k: v for k, v in fields.items() if k in UPDATABLE_FIELDS}
@@ -85,7 +81,6 @@ def update_task(task_id: int, fields: dict) -> dict | None:
             return None
 
         if fields:
-            # имена столбцов берутся только из белого списка UPDATABLE_FIELDS, значения — через "?"
             set_clause = ", ".join(f"{name} = ?" for name in fields)
             values = [int(v) if name == "completed" else v for name, v in fields.items()]
             conn.execute(f"UPDATE tasks SET {set_clause} WHERE id = ?", (*values, task_id))
@@ -94,7 +89,7 @@ def update_task(task_id: int, fields: dict) -> dict | None:
     return _row_to_dict(row)
 
 
-# ---------- DELETE ----------
+
 def delete_task(task_id: int) -> dict | None:
     """Удаляет задачу и возвращает её (или None, если такой нет)."""
     with get_connection() as conn:
